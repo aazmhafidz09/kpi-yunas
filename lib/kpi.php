@@ -71,16 +71,67 @@ function siapkan_butir_periode(int $periodeId, int $pegawaiId): void
 {
     $ada = (int)q('SELECT COUNT(*) FROM butir_periode WHERE periode_id = ? AND pegawai_id = ?', [$periodeId, $pegawaiId])->fetchColumn();
     if ($ada > 0) return;
-    q('INSERT INTO butir_periode (periode_id, pegawai_id, urutan, komponen, butir, poin, frekuensi)
-       SELECT ?, p.id, t.urutan, t.komponen, t.butir, t.poin, t.frekuensi
+    q('INSERT INTO butir_periode (periode_id, pegawai_id, urutan, komponen, butir, poin, frekuensi, jenis)
+       SELECT ?, p.id, t.urutan, t.komponen, t.butir, t.poin, t.frekuensi, t.jenis
        FROM pegawai p JOIN template_butir t ON t.jabatan_id = p.jabatan_id
        WHERE p.id = ?', [$periodeId, $pegawaiId]);
 }
 
 function butir_periode(int $periodeId, int $pegawaiId): array
 {
-    return q('SELECT * FROM butir_periode WHERE periode_id = ? AND pegawai_id = ? ORDER BY urutan, id',
+    return q('SELECT * FROM butir_periode WHERE periode_id = ? AND pegawai_id = ? ORDER BY jenis = \'additional\', urutan, id',
         [$periodeId, $pegawaiId])->fetchAll();
+}
+
+/** Butir additional: menutup poin butir wajib yang tidak terpenuhi, tidak ikut total 100 poin. */
+function butir_additional(array $b): bool
+{
+    return ($b['jenis'] ?? 'wajib') === 'additional';
+}
+
+/** Total poin butir wajib (yang harus 100). */
+function total_poin_wajib(array $butir): float
+{
+    return (float)array_sum(array_map(fn($b) => butir_additional($b) ? 0.0 : (float)$b['poin'], $butir));
+}
+
+/**
+ * Poin wajib yang ditutup butir additional (belum dinormalisasi ke skala 100).
+ *  - Additional harian menutup butir wajib yang ✗ di TANGGAL YANG SAMA: poin additional yang dikerjakan
+ *    dibanding poin wajib yang gagal hari itu, paling banyak 100% (10 poin menutup 10 poin).
+ *  - Additional bulanan menutup sisa poin wajib yang masih hilang di bulan itu.
+ * Hasilnya tidak pernah melebihi $poinHilang, jadi skor dasar tidak bisa lewat 100.
+ * $stat = [butir_id => ['dinilai' => hari dinilai]].
+ */
+function poin_ditutup_additional(array $butir, array $stat, float $poinHilang): float
+{
+    $add = array_filter($butir, 'butir_additional');
+    if (!$add || $poinHilang <= 0) return 0.0;
+
+    $ditutup = 0.0;
+    $harian = array_column(array_filter($butir, fn($b) => $b['frekuensi'] === 'harian'), null, 'id');
+    if (array_filter($add, fn($b) => $b['frekuensi'] === 'harian')) {
+        $in = implode(',', array_fill(0, count($harian), '?'));
+        $hari = [];
+        foreach (q("SELECT butir_periode_id, tanggal, nilai FROM checklist_harian WHERE butir_periode_id IN ($in)", array_keys($harian)) as $r) {
+            $b = $harian[$r['butir_periode_id']];
+            $hari[$r['tanggal']] ??= ['gagal' => 0.0, 'bobot' => 0.0, 'additional' => 0.0];
+            if (butir_additional($b)) {
+                if ((int)$r['nilai'] === 1) $hari[$r['tanggal']]['additional'] += (float)$b['poin'];
+            } elseif ((int)$r['nilai'] === 0) {
+                $hari[$r['tanggal']]['gagal'] += (float)$b['poin'];
+                // Bobot satu hari gagal di skor sebulan = poin ÷ hari dinilai butir itu.
+                $hari[$r['tanggal']]['bobot'] += (float)$b['poin'] / max(1, (int)($stat[$b['id']]['dinilai'] ?? 1));
+            }
+        }
+        foreach ($hari as $x) {
+            if ($x['gagal'] > 0) $ditutup += min(1.0, $x['additional'] / $x['gagal']) * $x['bobot'];
+        }
+    }
+    foreach ($add as $b) {
+        if ($b['frekuensi'] === 'bulanan' && (int)$b['nilai_bulanan'] === 1) $ditutup += (float)$b['poin'];
+    }
+    return min($poinHilang, $ditutup);
 }
 
 /** Bonus A (Bab II): tingkat omzet & syarat laba kas. */
@@ -152,6 +203,7 @@ function rekap_status(int $periodeId, int $pegawaiId): array
  * Skor dasar (Pasal 5): jumlah(poin butir × % terpenuhi) ÷ total poin × 100.
  *  - butir harian: % = hari terpenuhi ÷ hari dinilai (hari kosong tidak dihitung)
  *  - butir bulanan: % = nilai bulanan (1/0), kosong dianggap 0
+ *  - hanya butir WAJIB yang dihitung di atas; butir additional menutup poin yang hilang (maks. skor 100)
  */
 function hitung_pegawai(array $periode, int $pegawaiId): array
 {
@@ -167,7 +219,8 @@ function hitung_pegawai(array $periode, int $pegawaiId): array
                     FROM checklist_harian WHERE butir_periode_id IN ($in) GROUP BY butir_periode_id", $ids) as $r) {
             $stat[$r['butir_periode_id']] = $r;
         }
-        $hariDinilai = (int)q("SELECT COUNT(DISTINCT tanggal) FROM checklist_harian WHERE butir_periode_id IN ($in)", $ids)->fetchColumn();
+        $hariDinilai = (int)q("SELECT COUNT(DISTINCT c.tanggal) FROM checklist_harian c JOIN butir_periode b ON b.id = c.butir_periode_id
+                               WHERE b.jenis = 'wajib' AND b.id IN ($in)", $ids)->fetchColumn();
     }
 
     $adaData = false;
@@ -177,6 +230,11 @@ function hitung_pegawai(array $periode, int $pegawaiId): array
     $detail = [];
     foreach ($butir as $b) {
         $poin = (float)$b['poin'];
+        if (butir_additional($b)) {
+            $t = $b['frekuensi'] === 'harian' ? (int)($stat[$b['id']]['terpenuhi'] ?? 0) : (int)$b['nilai_bulanan'];
+            $detail[$b['id']] = ['dinilai' => null, 'terpenuhi' => $t, 'pct' => null];
+            continue;
+        }
         if ($b['frekuensi'] === 'harian') {
             $d = (int)($stat[$b['id']]['dinilai'] ?? 0);
             $t = (int)($stat[$b['id']]['terpenuhi'] ?? 0);
@@ -196,7 +254,13 @@ function hitung_pegawai(array $periode, int $pegawaiId): array
         $detail[$b['id']] = ['dinilai' => $d, 'terpenuhi' => $t, 'pct' => $pct];
     }
 
-    $skorDasar = ($adaData && $totalPoin > 0) ? $poinDiperoleh / $totalPoin * 100 : null;
+    $skorWajib = ($adaData && $totalPoin > 0) ? $poinDiperoleh / $totalPoin * 100 : null;
+    $skorDasar = $skorWajib;
+    $additional = 0.0;
+    if ($skorWajib !== null) {
+        $additional = poin_ditutup_additional($butir, $stat, $totalPoin - $poinDiperoleh) / $totalPoin * 100;
+        if ($additional > 0) $skorDasar = min(100.0, round($skorWajib + $additional, 9)); // buang sisa pecahan agar pas di batas tingkat
+    }
     // Normalisasi poin komponen ke skala 100 bila total poin bukan 100.
     if ($totalPoin > 0 && abs($totalPoin - 100) > 0.001) {
         foreach ($komponen as &$kk) {
@@ -232,6 +296,9 @@ function hitung_pegawai(array $periode, int $pegawaiId): array
         'komponen' => $komponen,
         'total_poin' => $totalPoin,
         'hari_dinilai' => $hariDinilai,
+        'skor_wajib' => $skorWajib,
+        'additional' => $additional,
+        'ada_additional' => (bool)array_filter($butir, 'butir_additional'),
         'skor_dasar' => $skorDasar,
         'apresiasi_disetujui' => $aprDisetujui,
         'apresiasi_menunggu' => (float)$apr['menunggu'],

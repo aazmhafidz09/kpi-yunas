@@ -22,6 +22,8 @@ if ($periode) {
     $butirHarian = array_values(array_filter(butir_periode((int)$periode['id'], $gid), fn($b) => $b['frekuensi'] === 'harian'));
 }
 $ids = array_map(fn($b) => (int)$b['id'], $butirHarian);
+$butirWajib = array_values(array_filter($butirHarian, fn($b) => !butir_additional($b)));
+$butirTambahan = array_values(array_filter($butirHarian, 'butir_additional'));
 $usulan = ambil_usulan($gid, $tgl);
 $final = nilai_final($ids, $tgl);
 
@@ -107,6 +109,7 @@ $opsi = ['1' => ['✓', 'Ya'], '0' => ['✗', 'Tidak'], 'na' => ['–', 'Tidak b
 ?>
 <div class="hp-wadah">
 <h1 class="hp-judul"><?= $modePegawai ? 'Isi Harian' : 'Isi Harian — ' . h($pegawai['nama']) ?></h1>
+<?php if ($modePegawai && $periode) kartu_target_omzet($periode); ?>
 
 <?php if ($modePenilai): ?>
 <form method="get" class="pemilih">
@@ -156,12 +159,12 @@ $opsi = ['1' => ['✓', 'Ya'], '0' => ['✗', 'Tidak'], 'na' => ['–', 'Tidak b
 <form method="post" action="<?= h($url) ?>" class="form-harian" data-fetch="1">
   <?php if ($bisaIsi): ?>
   <div class="baris-alat">
-    <span class="progres" data-progres>0/<?= count($butirHarian) ?> terjawab</span>
+    <span class="progres" data-progres>0/<?= count($butirWajib) ?> terjawab</span>
     <button type="button" class="tombol kecil sekunder" data-semua="1">Tandai semua Ya</button>
   </div>
   <?php endif; ?>
 
-  <?php $komponenSebelum = null; foreach ($butirHarian as $b): $id = (int)$b['id']; $v = $tampil[$id] ?? null;
+  <?php $komponenSebelum = null; foreach ($butirWajib as $b): $id = (int)$b['id']; $v = $tampil[$id] ?? null;
       if ($b['komponen'] !== $komponenSebelum): $komponenSebelum = $b['komponen']; ?>
     <h2 class="hp-komponen"><?= h($b['komponen']) ?></h2>
   <?php endif; ?>
@@ -182,6 +185,31 @@ $opsi = ['1' => ['✓', 'Ya'], '0' => ['✗', 'Tidak'], 'na' => ['–', 'Tidak b
       <?php endif; endif; ?>
     </fieldset>
   <?php endforeach; ?>
+
+  <?php if ($butirTambahan): ?>
+  <h2 class="hp-komponen">Additional</h2>
+  <p class="kecil" data-additional-petunjuk>Terbuka bila ada butir wajib yang dijawab <strong>Tidak</strong>. Mengerjakan additional menutup poin wajib yang hilang di hari ini.</p>
+  <div data-additional>
+    <?php foreach ($butirTambahan as $b): $id = (int)$b['id']; $v = ($tampil[$id] ?? 'na') === '1' ? '1' : 'na'; ?>
+    <fieldset class="butir-kartu additional" <?= $bisaIsi ? '' : 'disabled' ?>>
+      <legend><?= h($b['butir']) ?> <span class="poin">menutup s.d. <?= angka($b['poin'], 0) ?> poin</span></legend>
+      <div class="segmen dua">
+        <?php foreach (['1' => ['✓', 'Dikerjakan'], 'na' => ['–', 'Tidak']] as $nilaiOpsi => [$ikon, $label]): $nilaiOpsi = (string)$nilaiOpsi; ?>
+          <label class="opsi o-<?= $nilaiOpsi ?>">
+            <input type="radio" name="n[<?= $id ?>]" value="<?= $nilaiOpsi ?>" <?= $v === $nilaiOpsi ? 'checked' : '' ?>>
+            <span><b><?= $ikon ?></b> <?= $label ?></span>
+          </label>
+        <?php endforeach; ?>
+      </div>
+      <?php if ($modePenilai && $usulan && array_key_exists($id, $usulan['nilai'])):
+          $uv = (int)$usulan['nilai'][$id] === 1 ? '1' : 'na';
+          if ($uv !== $v): ?>
+        <div class="tanda-usulan">usulan pegawai: <?= $uv === '1' ? '✓ Dikerjakan' : '– Tidak' ?></div>
+      <?php endif; endif; ?>
+    </fieldset>
+    <?php endforeach; ?>
+  </div>
+  <?php endif; ?>
 
   <?php if ($modePegawai): ?>
     <label class="hp-catatan">Catatan untuk Manajer (opsional)
@@ -223,7 +251,7 @@ $opsi = ['1' => ['✓', 'Ya'], '0' => ['✗', 'Tidak'], 'na' => ['–', 'Tidak b
 
 <?php if ($hasil): ?>
 <section class="kartu-baris hp-ringkas">
-  <div class="kartu"><div class="label"><?= h(nama_periode($periode)) ?> · skor dasar</div><div class="nilai"><?= angka($hasil['skor_dasar'], 1) ?></div><div class="sub"><?= $hasil['hari_dinilai'] ?> hari terverifikasi<?= $menungguBulan ? " · $menungguBulan hari menunggu" : '' ?></div></div>
+  <div class="kartu"><div class="label"><?= h(nama_periode($periode)) ?> · skor dasar</div><div class="nilai"><?= angka($hasil['skor_dasar'], 1) ?></div><div class="sub"><?= $hasil['hari_dinilai'] ?> hari terverifikasi<?= $hasil['additional'] > 0 ? ' · termasuk additional +' . angka($hasil['additional'], 1) : '' ?><?= $menungguBulan ? " · $menungguBulan hari menunggu" : '' ?></div></div>
   <div class="kartu aksen"><div class="label">Perkiraan bonus bulan ini</div><div class="nilai"><?= rupiah($bonusA['bonus'] + $hasil['bonus_b']) ?></div><div class="sub">Bonus A <?= rupiah($bonusA['bonus']) ?> + Bonus B <?= rupiah($hasil['bonus_b']) ?> (sementara)</div></div>
 </section>
 <p class="kecil">Skor hanya dihitung dari isian yang sudah diverifikasi. <a href="checklist.php?periode=<?= $periode['id'] ?>&pegawai=<?= $gid ?>">Lihat checklist sebulan</a> · <a href="apresiasi.php?periode=<?= $periode['id'] ?>&pegawai=<?= $gid ?>"><?= $modePegawai ? 'Usulkan poin apresiasi' : 'Log apresiasi' ?></a></p>

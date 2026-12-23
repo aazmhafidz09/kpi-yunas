@@ -37,6 +37,7 @@ Saat pertama dibuka (belum ada akun), aplikasi meminta pembuatan akun **Pemilik*
 |---|:-:|:-:|:-:|
 | Lihat rekap & checklist semua pegawai | ✓ | ✓ | hanya diri sendiri |
 | Lihat nominal omzet | ✓ | ✓ | – |
+| Lihat target omzet bulanan & tingkat yang tercapai | ✓ | ✓ | ✓ |
 | Isi checklist harian sebagai **usulan** | – | – | ✓ (hari ini s.d. 3 hari ke belakang) |
 | Simpan nilai final / terima / tolak usulan (Pasal 9.1) | ✓ | ✓ | – |
 | Usulkan poin apresiasi | – | – | ✓ |
@@ -206,7 +207,10 @@ kpi-yunas/
 ## Rumus (lib/kpi.php)
 
 - **% terpenuhi** butir harian = hari terpenuhi ÷ hari dinilai; butir bulanan = nilai 1/0 (kosong = 0)
-- **Skor dasar** = Σ(poin × % terpenuhi) ÷ total poin × 100
+- **Skor dasar** = Σ(poin × % terpenuhi) ÷ total poin × 100, dari butir **wajib** (total 100 poin), ditambah poin yang ditutup butir **additional**, maksimal 100
+  - *Additional harian* menutup butir wajib yang ✗ di tanggal yang sama: min(1, poin additional dikerjakan ÷ poin wajib yang gagal hari itu) × nilai yang hilang hari itu
+  - *Additional bulanan* menutup sisa poin wajib yang masih hilang di bulan itu
+  - Additional yang tidak dikerjakan tidak mengurangi skor; tanpa butir wajib yang ✗, additional tidak menambah skor
 - **Apresiasi dihitung** = 0 bila skor dasar < 75, selain itu min(15, poin disetujui)
 - **Skor total** = skor dasar + apresiasi dihitung
 - **Bonus B**: ≥105 Rp 200rb · ≥90 Rp 150rb · ≥75 Rp 100rb · lainnya 0 (0 bila gugur)

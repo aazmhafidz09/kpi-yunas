@@ -52,7 +52,10 @@
     const form = document.querySelector('form.form-harian');
     if (!form) return;
     const progres = form.querySelector('[data-progres]');
-    const kartu = Array.from(form.querySelectorAll('fieldset.butir-kartu'));
+    const kartu = Array.from(form.querySelectorAll('fieldset.butir-kartu:not(.additional)'));
+    const wadahAdd = form.querySelector('[data-additional]');
+    const kartuAdd = wadahAdd ? Array.from(wadahAdd.querySelectorAll('fieldset')) : [];
+    const terkunci = kartu.length > 0 && kartu.every((k) => k.disabled);
 
     function perbarui() {
       let terjawab = 0;
@@ -62,6 +65,12 @@
         if (ada) terjawab++;
       });
       if (progres) progres.textContent = terjawab + '/' + kartu.length + ' terjawab';
+      // Additional hanya terbuka bila ada butir wajib yang dijawab "Tidak".
+      if (wadahAdd) {
+        const adaGagal = kartu.some((k) => k.querySelector('input[value="0"]:checked'));
+        wadahAdd.hidden = !adaGagal;
+        if (!terkunci) kartuAdd.forEach((k) => { k.disabled = !adaGagal; });
+      }
     }
     form.addEventListener('change', perbarui);
     perbarui();

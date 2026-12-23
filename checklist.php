@@ -86,7 +86,7 @@ tampil_header('Checklist ' . $pegawai['nama'], 'checklist');
 
 <section class="kartu-baris">
   <div class="kartu"><div class="label">Hari dinilai</div><div class="nilai"><?= $hasil['hari_dinilai'] ?></div><div class="sub">dari <?= $nHari ?> hari kalender</div></div>
-  <div class="kartu"><div class="label">Skor dasar</div><div class="nilai"><?= angka($hasil['skor_dasar'], 2) ?></div><div class="sub">Total poin butir: <?= angka($hasil['total_poin'], 0) ?><?= abs($hasil['total_poin'] - 100) > 0.001 ? ' ⚠ seharusnya 100' : '' ?></div></div>
+  <div class="kartu"><div class="label">Skor dasar</div><div class="nilai"><?= angka($hasil['skor_dasar'], 2) ?></div><div class="sub"><?php if ($hasil['additional'] > 0): ?>Wajib <?= angka($hasil['skor_wajib'], 2) ?> + additional <?= angka($hasil['additional'], 2) ?> · <?php endif; ?>Total poin wajib: <?= angka($hasil['total_poin'], 0) ?><?= abs($hasil['total_poin'] - 100) > 0.001 ? ' ⚠ seharusnya 100' : '' ?></div></div>
   <div class="kartu"><div class="label">Poin apresiasi dihitung</div><div class="nilai"><?= angka($hasil['apresiasi_dihitung'], 0) ?></div><div class="sub"><?= h($hasil['apresiasi_catatan'] ?? 'Disetujui: ' . angka($hasil['apresiasi_disetujui'], 0) . ' poin') ?> · <a href="apresiasi.php?periode=<?= $pid ?>&pegawai=<?= $gid ?>">Log apresiasi</a></div></div>
   <div class="kartu aksen"><div class="label">Skor total → Bonus B</div><div class="nilai"><?= angka($hasil['skor_total'], 2) ?> → <?= rupiah($hasil['bonus_b']) ?></div><div class="sub">Tingkat <?= h($hasil['tingkat']) ?> · + Bonus A <?= rupiah($bonusA['bonus']) ?> = <strong><?= rupiah($bonusA['bonus'] + $hasil['bonus_b']) ?></strong></div></div>
 </section>
@@ -95,7 +95,8 @@ tampil_header('Checklist ' . $pegawai['nama'], 'checklist');
 <p class="petunjuk">Tampilan baca saja. Checklist diisi oleh Manajer atau Pemilik (Pasal 9). Keberatan atas penilaian disampaikan ke Pemilik paling lambat 3 hari kerja setelah hasil bulanan diumumkan.</p>
 <?php else: ?>
 <p class="petunjuk">Klik sel untuk berganti: <span class="sel-contoh v1">✓</span> terpenuhi (1) → <span class="sel-contoh v0">✗</span> tidak (0) → kosong (libur / tidak dinilai). Klik <strong>nomor tanggal</strong> untuk mengisi ✓ satu kolom sekaligus (klik lagi untuk mengosongkan). Jangan lupa <strong>Simpan</strong>.
-  Titik di bawah tanggal = ada isian dari pegawai (<span class="titik s-menunggu"></span> menunggu verifikasi; klik titiknya untuk memeriksa).</p>
+  Titik di bawah tanggal = ada isian dari pegawai (<span class="titik s-menunggu"></span> menunggu verifikasi; klik titiknya untuk memeriksa).<?php if ($hasil['ada_additional']): ?>
+  Baris <strong>Additional</strong> cukup diberi ✓ bila dikerjakan; hanya berpengaruh di hari yang punya butir wajib ✗.<?php endif; ?></p>
 <?php endif; ?>
 
 <form method="post" id="<?= $bisaIsi ? 'form-checklist' : 'form-baca' ?>">
@@ -115,8 +116,10 @@ tampil_header('Checklist ' . $pegawai['nama'], 'checklist');
       </tr>
     </thead>
     <tbody>
-    <?php $komponenSebelum = null; foreach ($butir as $b): $det = $hasil['detail'][$b['id']];
-        if ($b['komponen'] !== $komponenSebelum): $komponenSebelum = $b['komponen']; $k = $hasil['komponen'][$b['komponen']]; ?>
+    <?php $komponenSebelum = null; $judulAdd = false; foreach ($butir as $b): $det = $hasil['detail'][$b['id']]; $add = butir_additional($b);
+        if ($add): if (!$judulAdd): $judulAdd = true; ?>
+      <tr class="baris-komponen additional"><td colspan="<?= $nHari + 4 ?>">Additional <span class="redup">— menutup butir wajib yang ✗ · <?= angka($hasil['additional'], 2) ?> poin tertutup</span></td></tr>
+    <?php endif; elseif ($b['komponen'] !== $komponenSebelum): $komponenSebelum = $b['komponen']; $k = $hasil['komponen'][$b['komponen']]; ?>
       <tr class="baris-komponen"><td colspan="<?= $nHari + 4 ?>"><?= h($b['komponen']) ?> <span class="redup">— <?= angka($k['diperoleh'], 1) ?> / <?= angka($k['maks'], 0) ?> poin</span></td></tr>
     <?php endif; ?>
       <tr>
@@ -125,7 +128,7 @@ tampil_header('Checklist ' . $pegawai['nama'], 'checklist');
         <?php if ($b['frekuensi'] === 'harian'): ?>
           <?php for ($d = 1; $d <= $nHari; $d++): $v = $grid[$b['id']][$d] ?? ''; ?>
             <?php if ($bisaIsi): ?>
-            <td class="sel v<?= $v ?> <?= $d === $hariIni ? 'hari-ini' : '' ?>" data-hari="<?= $d ?>"><input type="hidden" name="c[<?= $b['id'] ?>][<?= $d ?>]" value="<?= $v ?>"><?= $v === 1 ? '✓' : ($v === 0 ? '✗' : '') ?></td>
+            <td class="sel v<?= $v ?> <?= $d === $hariIni ? 'hari-ini' : '' ?>" data-hari="<?= $d ?>" <?= $add ? 'data-additional' : '' ?>><input type="hidden" name="c[<?= $b['id'] ?>][<?= $d ?>]" value="<?= $v ?>"><?= $v === 1 ? '✓' : ($v === 0 ? '✗' : '') ?></td>
             <?php else: ?>
             <td class="sel-baca v<?= $v ?> <?= $d === $hariIni ? 'hari-ini' : '' ?>"><?= $v === 1 ? '✓' : ($v === 0 ? '✗' : '') ?></td>
             <?php endif; ?>
@@ -145,7 +148,7 @@ tampil_header('Checklist ' . $pegawai['nama'], 'checklist');
             <?php endif; ?>
           </td>
         <?php endif; ?>
-        <td class="angka"><?= persen($det['pct']) ?><?php if ($det['dinilai'] !== null): ?><div class="kecil"><?= $det['terpenuhi'] ?>/<?= $det['dinilai'] ?></div><?php endif; ?></td>
+        <td class="angka"><?= $add ? $det['terpenuhi'] . '×' : persen($det['pct']) ?><?php if ($det['dinilai'] !== null): ?><div class="kecil"><?= $det['terpenuhi'] ?>/<?= $det['dinilai'] ?></div><?php endif; ?></td>
       </tr>
     <?php endforeach; ?>
     </tbody>

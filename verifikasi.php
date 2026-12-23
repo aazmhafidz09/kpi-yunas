@@ -30,10 +30,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $usulan = q('SELECT u.*, p.nama AS pegawai, j.nama AS jabatan,
-               SUM(b.nilai = 1) AS ya, SUM(b.nilai = 0) AS tidak, SUM(b.nilai IS NULL AND b.usulan_id IS NOT NULL) AS na
+               SUM(b.nilai = 1 AND bp.jenis = \'wajib\') AS ya, SUM(b.nilai = 0 AND bp.jenis = \'wajib\') AS tidak,
+               SUM(b.nilai IS NULL AND bp.jenis = \'wajib\') AS na, SUM(b.nilai = 1 AND bp.jenis = \'additional\') AS tambahan
              FROM usulan_hari u
              JOIN pegawai p ON p.id = u.pegawai_id JOIN jabatan j ON j.id = p.jabatan_id
              LEFT JOIN usulan_butir b ON b.usulan_id = u.id
+             LEFT JOIN butir_periode bp ON bp.id = b.butir_periode_id
              WHERE u.status = ?
              GROUP BY u.id ORDER BY u.tanggal, p.nama', ['menunggu'])->fetchAll();
 $apresiasi = q('SELECT a.*, p.nama AS pegawai FROM apresiasi a JOIN pegawai p ON p.id = a.pegawai_id
@@ -66,6 +68,7 @@ tampil_header('Verifikasi', 'verifikasi');
       <span class="chip ya">✓ <?= (int)$u['ya'] ?></span>
       <span class="chip tidak">✗ <?= (int)$u['tidak'] ?></span>
       <span class="chip na">– <?= (int)$u['na'] ?></span>
+      <?php if ((int)$u['tambahan'] > 0): ?><span class="chip tambahan">+ <?= (int)$u['tambahan'] ?> additional</span><?php endif; ?>
       <span class="kecil">dikirim <?= h(date('j M H:i', strtotime($u['dikirim_pada']))) ?></span>
     </div>
     <?php if ($u['catatan']): ?><div class="hp-catatan-baca">“<?= h($u['catatan']) ?>”</div><?php endif; ?>

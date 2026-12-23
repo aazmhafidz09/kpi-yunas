@@ -58,15 +58,24 @@ function nilai_final(array $butirIds, string $tgl): array
     return $hasil;
 }
 
-/** Ubah isian form ('1' / '0' / 'na') menjadi [butir_id => 1|0|null] untuk butir harian yang sah. */
+/**
+ * Ubah isian form ('1' / '0' / 'na') menjadi [butir_id => 1|0|null] untuk butir harian yang sah.
+ * Butir additional selalu punya nilai (1 = dikerjakan, null = tidak), dan hanya diterima
+ * bila ada butir wajib yang tidak terpenuhi di hari itu.
+ */
 function baca_nilai_form(array $butirHarian, array $input): array
 {
     $hasil = [];
     foreach ($butirHarian as $b) {
+        if (butir_additional($b)) continue;
         $v = $input[$b['id']] ?? '';
         if ($v === '1') $hasil[(int)$b['id']] = 1;
         elseif ($v === '0') $hasil[(int)$b['id']] = 0;
         elseif ($v === 'na') $hasil[(int)$b['id']] = null;
+    }
+    $adaGagal = in_array(0, $hasil, true);
+    foreach ($butirHarian as $b) {
+        if (butir_additional($b)) $hasil[(int)$b['id']] = $adaGagal && ($input[$b['id']] ?? '') === '1' ? 1 : null;
     }
     return $hasil;
 }

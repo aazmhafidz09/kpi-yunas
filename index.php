@@ -49,7 +49,7 @@ tampil_header('Rekap Bonus', 'index');
     <div class="sub"><?= h(keterangan_omzet($periode)) ?></div>
     <?php if ($periode['omzet_galat']): ?><div class="sub peringatan-teks"><?= h($periode['omzet_galat']) ?></div><?php endif; ?>
   </div>
-  <?php endif; ?>
+  <?php else: kartu_target_omzet($periode); endif; ?>
   <div class="kartu">
     <div class="label">Tingkat omzet</div>
     <div class="nilai"><?= h($bonusA['tingkat']) ?></div>

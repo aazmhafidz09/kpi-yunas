@@ -23,14 +23,15 @@
     const td = e.target.closest('td.sel');
     if (td) {
       const v = td.querySelector('input').value;
-      setSel(td, v === '' ? '1' : v === '1' ? '0' : '');
+      // Butir additional hanya ✓ atau kosong (tidak dikerjakan bukan pelanggaran).
+      setSel(td, v === '' ? '1' : v === '1' && !('additional' in td.dataset) ? '0' : '');
       tandai();
       return;
     }
     const th = e.target.closest('th.hari');
     if (th && !e.target.closest('a')) {
       const hari = th.dataset.hari;
-      const sel = form.querySelectorAll('td.sel[data-hari="' + hari + '"]');
+      const sel = form.querySelectorAll('td.sel[data-hari="' + hari + '"]:not([data-additional])');
       const semuaSatu = Array.from(sel).every(td => td.querySelector('input').value === '1');
       sel.forEach(td => setSel(td, semuaSatu ? '' : '1'));
       tandai();

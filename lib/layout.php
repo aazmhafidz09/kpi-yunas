@@ -1,4 +1,34 @@
 <?php
+/**
+ * Kartu target omzet satu bulan beserta Bonus A tiap tingkat, untuk pegawai.
+ * Sengaja TIDAK menampilkan nominal omzet yang sudah tercapai (hak lihat_omzet), hanya tingkatnya.
+ */
+function kartu_target_omzet(array $periode): void
+{
+    $tingkat = hitung_bonus_a($periode)['tingkat'];
+    $urutan = ['Minimum' => 1, 'Target' => 2, 'Stretch' => 3];
+    $capai = $urutan[$tingkat] ?? 0;
+    ?>
+  <div class="kartu kartu-target">
+    <div class="label">Target omzet <?= h(nama_periode($periode)) ?></div>
+    <?php if ($periode['batas_minimum'] === null || $periode['batas_target'] === null || $periode['batas_stretch'] === null): ?>
+      <div class="sub">Target bulan ini belum ditetapkan Pemilik.</div>
+    <?php else: ?>
+    <ul class="daftar-target">
+      <?php foreach ($urutan as $nama => $i): $k = strtolower($nama); ?>
+      <li class="<?= $i <= $capai ? 'tercapai' : '' ?>">
+        <span><?= $nama ?><?= $i <= $capai ? ' ✓' : '' ?></span>
+        <strong><?= rupiah($periode["batas_$k"]) ?></strong>
+        <span class="kecil">bonus <?= rupiah(cfg("bonus_a_$k")) ?></span>
+      </li>
+      <?php endforeach; ?>
+    </ul>
+    <div class="sub">Posisi sekarang: <strong><?= h($tingkat) ?></strong>. Bonus A untuk tiap pegawai, cair bila laba kas tidak negatif.</div>
+    <?php endif; ?>
+  </div>
+<?php
+}
+
 function tampil_header(string $judul, string $aktif = ''): void
 {
     $u = pengguna();

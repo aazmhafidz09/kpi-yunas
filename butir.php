@@ -25,7 +25,17 @@ function muat_butir(): array
     global $modePeriode, $periode, $pegawai, $jabatan;
     return $modePeriode
         ? butir_periode((int)$periode['id'], (int)$pegawai['id'])
-        : q('SELECT * FROM template_butir WHERE jabatan_id = ? ORDER BY urutan, id', [$jabatan['id']])->fetchAll();
+        : q('SELECT * FROM template_butir WHERE jabatan_id = ? ORDER BY jenis = \'additional\', urutan, id', [$jabatan['id']])->fetchAll();
+}
+
+/** Kolom butir dari satu baris form: [urutan, komponen, butir, poin, frekuensi, jenis]. */
+function baca_baris_butir(array $r): array
+{
+    $jenis = ($r['jenis'] ?? '') === 'additional' ? 'additional' : 'wajib';
+    $komponen = trim($r['komponen'] ?? '');
+    if ($komponen === '' && $jenis === 'additional') $komponen = 'Additional';
+    return [(int)($r['urutan'] ?? 0), $komponen, trim($r['butir'] ?? ''), (float)str_replace(',', '.', $r['poin'] ?? '0'),
+        ($r['frekuensi'] ?? '') === 'bulanan' ? 'bulanan' : 'harian', $jenis];
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -40,32 +50,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             q("DELETE FROM $tabel WHERE id = ?", [$id]);
             continue;
         }
-        q("UPDATE $tabel SET urutan = ?, komponen = ?, butir = ?, poin = ?, frekuensi = ? WHERE id = ?", [
-            (int)$r['urutan'], trim($r['komponen']), trim($r['butir']), (float)str_replace(',', '.', $r['poin']),
-            $r['frekuensi'] === 'bulanan' ? 'bulanan' : 'harian', $id,
-        ]);
+        q("UPDATE $tabel SET urutan = ?, komponen = ?, butir = ?, poin = ?, frekuensi = ?, jenis = ? WHERE id = ?", [...baca_baris_butir($r), $id]);
     }
     $baru = $_POST['baru'] ?? [];
     if (trim($baru['butir'] ?? '') !== '') {
-        $nilai = [(int)$baru['urutan'], trim($baru['komponen']), trim($baru['butir']), (float)str_replace(',', '.', $baru['poin']),
-            ($baru['frekuensi'] ?? '') === 'bulanan' ? 'bulanan' : 'harian'];
+        $nilai = baca_baris_butir($baru);
         if ($modePeriode) {
-            q('INSERT INTO butir_periode (periode_id, pegawai_id, urutan, komponen, butir, poin, frekuensi) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            q('INSERT INTO butir_periode (periode_id, pegawai_id, urutan, komponen, butir, poin, frekuensi, jenis) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
                 [$periode['id'], $pegawai['id'], ...$nilai]);
         } else {
-            q('INSERT INTO template_butir (jabatan_id, urutan, komponen, butir, poin, frekuensi) VALUES (?, ?, ?, ?, ?, ?)',
+            q('INSERT INTO template_butir (jabatan_id, urutan, komponen, butir, poin, frekuensi, jenis) VALUES (?, ?, ?, ?, ?, ?, ?)',
                 [$jabatan['id'], ...$nilai]);
         }
     }
     $db->commit();
-    $total = array_sum(array_map(fn($b) => (float)$b['poin'], muat_butir()));
-    flash('Butir tersimpan. Total poin: ' . angka($total, 0) . (abs($total - 100) > 0.001 ? ' — perhatikan, SK mensyaratkan total 100.' : '.'),
+    $total = total_poin_wajib(muat_butir());
+    flash('Butir tersimpan. Total poin wajib: ' . angka($total, 0) . (abs($total - 100) > 0.001 ? ' — perhatikan, SK mensyaratkan total 100.' : '.'),
         abs($total - 100) > 0.001 ? 'peringatan' : 'ok');
     redirect($kembali);
 }
 
 $butir = muat_butir();
-$total = array_sum(array_map(fn($b) => (float)$b['poin'], $butir));
+$total = total_poin_wajib($butir);
 $komponenAda = array_values(array_unique(array_column($butir, 'komponen')));
 
 tampil_header($judul, 'butir');
@@ -83,13 +89,15 @@ tampil_header($judul, 'butir');
   <p class="catatan">Template dipakai saat checklist seorang pegawai dibuka untuk bulan baru. Bulan yang sudah dibuka tidak ikut berubah.</p>
 <?php endif; ?>
 
-<p>Total poin: <strong class="<?= abs($total - 100) > 0.001 ? 'peringatan-teks' : '' ?>"><?= angka($total, 0) ?></strong> / 100</p>
+<p class="catatan"><strong>Wajib</strong> menentukan skor dan totalnya harus 100 poin. <strong>Additional</strong> tidak masuk total 100; gunanya menutup poin butir wajib yang tidak terpenuhi:
+  yang <em>harian</em> menutup kegagalan di hari yang sama, yang <em>bulanan</em> menutup sisa poin yang hilang sebulan. Skor dasar tetap maksimal 100.</p>
+<p>Total poin wajib: <strong class="<?= abs($total - 100) > 0.001 ? 'peringatan-teks' : '' ?>"><?= angka($total, 0) ?></strong> / 100</p>
 
 <form method="post">
 <datalist id="daftar-komponen"><?php foreach ($komponenAda as $k): ?><option value="<?= h($k) ?>"><?php endforeach; ?></datalist>
 <div class="gulir">
 <table class="tabel form-tabel">
-  <thead><tr><th>Urut</th><th>Komponen</th><th>Butir</th><th>Poin</th><th>Frekuensi</th><th>Hapus</th></tr></thead>
+  <thead><tr><th>Urut</th><th>Komponen</th><th>Butir</th><th>Poin</th><th>Frekuensi</th><th>Jenis</th><th>Hapus</th></tr></thead>
   <tbody>
   <?php foreach ($butir as $b): ?>
     <tr>
@@ -98,6 +106,7 @@ tampil_header($judul, 'butir');
       <td><input type="text" name="b[<?= $b['id'] ?>][butir]" value="<?= h($b['butir']) ?>" class="lebar-input" required></td>
       <td><input type="number" name="b[<?= $b['id'] ?>][poin]" value="<?= (float)$b['poin'] ?>" step="0.5" min="0" class="sempit" required></td>
       <td><select name="b[<?= $b['id'] ?>][frekuensi]"><option value="harian">Harian</option><option value="bulanan" <?= $b['frekuensi'] === 'bulanan' ? 'selected' : '' ?>>Bulanan</option></select></td>
+      <td><select name="b[<?= $b['id'] ?>][jenis]"><option value="wajib">Wajib</option><option value="additional" <?= butir_additional($b) ? 'selected' : '' ?>>Additional</option></select></td>
       <td class="tengah"><input type="checkbox" name="b[<?= $b['id'] ?>][hapus]" value="1"></td>
     </tr>
   <?php endforeach; ?>
@@ -107,6 +116,7 @@ tampil_header($judul, 'butir');
       <td><input type="text" name="baru[butir]" class="lebar-input" placeholder="Butir baru (kosongkan bila tidak menambah)"></td>
       <td><input type="number" name="baru[poin]" step="0.5" min="0" class="sempit"></td>
       <td><select name="baru[frekuensi]"><option value="harian">Harian</option><option value="bulanan">Bulanan</option></select></td>
+      <td><select name="baru[jenis]"><option value="wajib">Wajib</option><option value="additional">Additional</option></select></td>
       <td></td>
     </tr>
   </tbody>

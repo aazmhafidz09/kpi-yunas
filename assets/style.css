@@ -442,6 +442,17 @@ input[readonly].redup { background: #f1f2f5; color: var(--redup); }
 .slip-ttd i { display: block; height: 52px; margin-bottom: 4px; border-bottom: 1px solid var(--redup); }
 .slip-ttd i img { display: block; width: 100%; height: 50px; object-fit: contain; object-position: center bottom; }
 .ttd-pratinjau { display: block; max-width: 100%; height: 90px; object-fit: contain; }
+.form-kotak .pilih-berkas { position: relative; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; border: 1px dashed #b9c3ee; border-radius: 10px; background: var(--utama-muda); color: var(--utama); cursor: pointer; }
+.pilih-berkas:hover, .pilih-berkas:focus-within { border-color: var(--utama); }
+.pilih-berkas:focus-within { outline: 2px solid var(--utama); outline-offset: 2px; }
+.pilih-berkas.terisi { border-style: solid; border-color: var(--utama); background: #fff; }
+/* Input asli tetap ada (transparan) supaya klik, seret-lepas, dan peringatan "wajib diisi" berfungsi. */
+.pilih-berkas input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pilih-berkas svg { flex: none; width: 22px; height: 22px; }
+.pilih-berkas span { min-width: 0; }
+.pilih-berkas strong { display: block; font-size: 13px; font-weight: 600; color: var(--judul); overflow-wrap: anywhere; }
+.pilih-berkas small { display: block; font-size: 11px; color: var(--redup); }
+.ttd-aksi { display: flex; flex-wrap: wrap; gap: 8px; }
 .slip-ttd small { display: block; font-size: 10px; color: var(--ok); }
 .slip-kaki { margin: 18px 0 0; font-size: 10px; color: var(--redup); }
 @media (max-width: 600px) {

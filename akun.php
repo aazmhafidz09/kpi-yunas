@@ -59,12 +59,19 @@ tampil_header('Akun saya', 'akun');
 <div class="form-kotak" style="max-width:420px">
   <?php if ($ttd): ?><img class="ttd-pratinjau" src="<?= $ttd ?>" alt="Tanda tangan <?= h($u['nama']) ?>"><?php endif; ?>
   <p class="kecil">Dipakai di slip gaji hanya setelah Anda menekan <strong>Tanda tangani</strong> di slip tersebut. Pakai gambar PNG/JPG bertinta gelap di latar putih.</p>
-  <form method="post" enctype="multipart/form-data">
+  <form method="post" enctype="multipart/form-data" id="form-ttd">
     <input type="hidden" name="aksi" value="simpan_ttd">
-    <input type="file" name="ttd" accept="image/png,image/jpeg" required aria-label="Gambar tanda tangan">
-    <button class="tombol"><?= $ttd ? 'Ganti' : 'Simpan' ?> tanda tangan</button>
+    <label class="pilih-berkas">
+      <input type="file" name="ttd" accept="image/png,image/jpeg" required data-pilih-berkas>
+      <?= ikon('unggah') ?>
+      <span><strong data-nama-berkas><?= $ttd ? 'Pilih gambar baru' : 'Pilih gambar tanda tangan' ?></strong><small>PNG atau JPG, maksimal 2 MB</small></span>
+    </label>
   </form>
-  <?php if ($ttd): ?><form method="post" onsubmit="return confirm('Hapus tanda tangan Anda?')"><input type="hidden" name="aksi" value="hapus_ttd"><button class="tombol kecil bahaya">Hapus</button></form><?php endif; ?>
+  <?php if ($ttd): ?><form method="post" id="form-hapus-ttd" onsubmit="return confirm('Hapus tanda tangan Anda?')"><input type="hidden" name="aksi" value="hapus_ttd"></form><?php endif; ?>
+  <div class="ttd-aksi">
+    <button class="tombol" form="form-ttd"><?= $ttd ? 'Ganti' : 'Simpan' ?> tanda tangan</button>
+    <?php if ($ttd): ?><button class="tombol bahaya" form="form-hapus-ttd">Hapus</button><?php endif; ?>
+  </div>
 </div>
 <?php endif; ?>
 

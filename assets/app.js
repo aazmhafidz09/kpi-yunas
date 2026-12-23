@@ -50,6 +50,18 @@
       try { localStorage.setItem('kpi-menu-kecil', kecil ? '1' : '0'); } catch (e) { /* penyimpanan diblokir */ }
     });
 
+    // Pilih berkas: tampilkan nama berkas yang dipilih.
+    document.querySelectorAll('[data-pilih-berkas]').forEach((el) => {
+      const nama = el.closest('label').querySelector('[data-nama-berkas]');
+      const awal = nama.textContent;
+      const perbarui = () => {
+        nama.textContent = el.files.length ? el.files[0].name : awal;
+        el.closest('label').classList.toggle('terisi', el.files.length > 0);
+      };
+      el.addEventListener('change', perbarui);
+      perbarui();
+    });
+
     document.querySelectorAll('[data-laju]').forEach(siapkanGrafikLaju);
     siapkanFormHarian();
     kirimAntrian();

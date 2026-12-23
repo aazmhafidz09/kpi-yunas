@@ -8,7 +8,7 @@
  * Keamanan:
  * - Koneksi ke database aplikasi utama dibuat BACA-SAJA (SET SESSION TRANSACTION READ ONLY),
  *   jadi tidak ada perintah yang bisa mengubah data di sana.
- * - Hanya satu kueri penjumlahan; tidak membaca nama pelanggan atau data lain.
+ * - Hanya kueri penjumlahan (di sini dan di lib/paket.php); tidak membaca nama pelanggan atau data lain.
  * - Kredensial dibaca dari file konfigurasi di luar folder web (kpi-yunas-sumber-omzet.php).
  *
  * Aturan pembaruan:

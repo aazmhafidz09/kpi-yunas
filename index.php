@@ -67,6 +67,7 @@ tampil_header('Rekap Bonus', 'index');
   <?php grafik_laju_omzet($periode, true); ?>
 </div>
 <?php endif; ?>
+<?php if ($lihatOmzet) kartu_insight_paket($periode); ?>
 
 <div class="gulir wadah-tabel">
 <table class="tabel tabel-hp">

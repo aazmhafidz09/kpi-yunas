@@ -107,6 +107,7 @@ Omzet (Bonus A) bisa diambil otomatis dari kartu **Total Pendapatan** aplikasi u
 - Kredensial: `kpi-yunas-sumber-omzet.php` di folder yang sama dengan `kpi-yunas-config.php` (contoh: `kpi-yunas-sumber-omzet.php.contoh`; `db_pass` = `DB_PASSWORD` di `.env` aplikasi utama).
 - Diperbarui paling lambat tiap 10 menit untuk periode **Berjalan** (tombol *Perbarui omzet sekarang* di Omzet & Periode). Saat periode ditandai **Final**, omzet diambil sekali lagi lalu **dibekukan**.
 - Rincian per hari disimpan di `periode.omzet_harian` untuk grafik laju omzet (`lib/grafik.php`): omzet terkumpul, laju menuju batas, proyeksi dari laju rata-rata dan laju 10 hari terakhir. Grafik tidak muncul untuk omzet *Manual* atau periode yang sudah Final sebelum fitur ini ada.
+- Insight paket di Rekap (`lib/paket.php`, hanya Pemilik/Manajer): pesanan `dp` + `sudah dibayar` per kategori (`transaksi.packet_id` → `packets` → `products`), dibanding bulan sebelumnya (bulan berjalan: sampai tanggal yang sama). Disimpan di `periode.paket_data`.
 - Per periode bisa dipilih *Otomatis* atau *Manual*. Gagal terhubung → omzet terakhir dipertahankan + peringatan; status koneksi di menu **Sistem**.
 - Catatan: karena berdasarkan tanggal transaksi dibuat, pelunasan DP di bulan berikutnya menaikkan omzet bulan transaksi itu dibuat — itulah alasan omzet dibekukan saat Final.
 

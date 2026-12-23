@@ -98,6 +98,15 @@ input[type=password] { font: inherit; padding: 7px 11px; border: 1px solid var(-
 .daftar-target li .kecil { text-align: right; }
 .daftar-target li.tercapai { background: var(--ok-bg); color: var(--ok); border-radius: 6px; }
 
+.grafik-omzet { margin: 4px 0 10px; }
+.go-teks { font-size: 16px; font-weight: 600; color: var(--judul); margin-bottom: 8px; }
+.go-batang { position: relative; height: 10px; border-radius: 99px; background: #e6e9f2; overflow: hidden; }
+.go-isi { height: 100%; border-radius: 99px; background: var(--utama); }
+.grafik-omzet.tercapai .go-isi { background: #34c38f; }
+.go-batang i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -2px; background: #fff; box-shadow: 0 0 0 .5px var(--redup); }
+.go-label { position: relative; height: 16px; margin-top: 3px; font-size: 10px; color: var(--redup); }
+.go-label span { position: absolute; }
+
 .gulir { overflow-x: auto; }
 .wadah-tabel { margin: 0 -4px; padding: 0 4px 6px; }
 .tabel { width: 100%; border-collapse: collapse; background: var(--kartu); border: 1px solid var(--garis); border-radius: 4px; box-shadow: var(--bayang); overflow: hidden; }

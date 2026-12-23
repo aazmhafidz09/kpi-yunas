@@ -1,7 +1,7 @@
 <?php
 /**
  * Kartu target omzet satu bulan beserta Bonus A tiap tingkat, untuk pegawai.
- * Sengaja TIDAK menampilkan nominal omzet yang sudah tercapai (hak lihat_omzet), hanya tingkatnya.
+ * Sengaja TIDAK menampilkan nominal omzet yang sudah tercapai (hak lihat_omzet), hanya tingkat dan persentasenya.
  */
 function kartu_target_omzet(array $periode): void
 {
@@ -14,6 +14,7 @@ function kartu_target_omzet(array $periode): void
     <?php if ($periode['batas_minimum'] === null || $periode['batas_target'] === null || $periode['batas_stretch'] === null): ?>
       <div class="sub">Target bulan ini belum ditetapkan Pemilik.</div>
     <?php else: ?>
+    <?php grafik_omzet($periode, $capai); ?>
     <ul class="daftar-target">
       <?php foreach ($urutan as $nama => $i): $k = strtolower($nama); ?>
       <li class="<?= $i <= $capai ? 'tercapai' : '' ?>">
@@ -26,6 +27,37 @@ function kartu_target_omzet(array $periode): void
     <div class="sub">Posisi sekarang: <strong><?= h($tingkat) ?></strong>. Bonus A untuk tiap pegawai, cair bila laba kas tidak negatif.</div>
     <?php endif; ?>
   </div>
+<?php
+}
+
+/**
+ * Batang kemajuan omzet: skala 0 sampai batas Stretch, dengan garis di batas Minimum, Target, dan Stretch.
+ * Yang ditulis hanya persentase terhadap batas berikutnya; nominal omzet tidak ditampilkan.
+ */
+function grafik_omzet(array $periode, int $capai): void
+{
+    $batas = ['Minimum' => (float)$periode['batas_minimum'], 'Target' => (float)$periode['batas_target'], 'Stretch' => (float)$periode['batas_stretch']];
+    if ($periode['omzet'] === null || min($batas) <= 0) {
+        echo '<div class="sub">Omzet bulan ini belum tercatat.</div>';
+        return;
+    }
+    $omzet = max(0.0, (float)$periode['omzet']);
+    $posisi = fn(float $n): string => number_format(min(100, $n / $batas['Stretch'] * 100), 2, '.', '');
+    $tuju = array_keys($batas)[min($capai, 2)];
+    // Dibulatkan ke bawah agar tidak tertulis 100% sebelum batasnya benar-benar tercapai.
+    $persen = (int)floor($omzet / $batas[$tuju] * 100);
+    $teks = $capai >= 3 ? 'Stretch tercapai' : "$persen% menuju $tuju";
+    ?>
+    <div class="grafik-omzet <?= $capai > 0 ? 'tercapai' : '' ?>" role="img" aria-label="Kemajuan omzet: <?= h($teks) ?>">
+      <div class="go-teks"><?= h($teks) ?></div>
+      <div class="go-batang">
+        <div class="go-isi" style="width:<?= $posisi($omzet) ?>%"></div>
+        <?php foreach (['Minimum', 'Target'] as $nama): ?><i style="left:<?= $posisi($batas[$nama]) ?>%"></i><?php endforeach; ?>
+      </div>
+      <div class="go-label">
+        <?php foreach (['Minimum' => 'Min', 'Target' => 'Target', 'Stretch' => 'Stretch'] as $nama => $pendek): ?><span style="right:<?= number_format(100 - (float)$posisi($batas[$nama]), 2, '.', '') ?>%"><?= $pendek ?></span><?php endforeach; ?>
+      </div>
+    </div>
 <?php
 }
 

@@ -37,7 +37,7 @@ Saat pertama dibuka (belum ada akun), aplikasi meminta pembuatan akun **Pemilik*
 |---|:-:|:-:|:-:|
 | Lihat rekap & checklist semua pegawai | ✓ | ✓ | hanya diri sendiri |
 | Lihat nominal omzet | ✓ | ✓ | – |
-| Lihat target omzet bulanan & tingkat yang tercapai | ✓ | ✓ | ✓ |
+| Lihat target omzet bulanan, grafik kemajuan (persen) & tingkat yang tercapai | ✓ | ✓ | ✓ |
 | Isi checklist harian sebagai **usulan** | – | – | ✓ (hari ini s.d. 3 hari ke belakang) |
 | Simpan nilai final / terima / tolak usulan (Pasal 9.1) | ✓ | ✓ | – |
 | Usulkan poin apresiasi | – | – | ✓ |

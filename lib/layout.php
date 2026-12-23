@@ -54,15 +54,26 @@ function tampil_header(string $judul, string $aktif = ''): void
     $lainnya = array_slice($menu, 4, null, true);
     kepala_html($judul);
     ?>
-<header class="topbar">
-  <a class="brand" href="beranda.php">Yunas Studio <span>KPI &amp; Bonus</span></a>
-  <nav class="nav-desktop">
-    <?php foreach ($menu as $k => [$url, $label]): ?>
-      <a href="<?= $url ?>" class="<?= $k === $aktif ? 'aktif' : '' ?>"><?= h($label) ?><?= $lencana($k) ?></a>
+<aside class="menu-samping">
+  <div class="menu-kepala">
+    <a class="brand" href="beranda.php"><img src="assets/yunas_dark.png" alt="Yunas Studio" width="142" height="48"></a>
+    <button type="button" class="tombol-menu" data-lipat-menu aria-label="Lipat atau buka menu"><?= ikon('menu') ?></button>
+  </div>
+  <nav aria-label="Menu utama">
+    <div class="menu-judul">KPI &amp; Bonus</div>
+    <?php $kelola = false; foreach ($menu as $k => [$url, $label, , $ikon]):
+        if (!$kelola && in_array($k, ['periode', 'pegawai', 'butir', 'pengguna', 'pengaturan', 'sistem'], true)): $kelola = true; ?>
+      <div class="menu-judul">Kelola Data</div>
+    <?php endif; ?>
+      <a href="<?= $url ?>" class="<?= $k === $aktif ? 'aktif' : '' ?>" title="<?= h($label) ?>"><?= ikon($ikon) ?><span><?= h($label) ?></span><?= $lencana($k) ?></a>
     <?php endforeach; ?>
   </nav>
+</aside>
+<div class="badan">
+<header class="topbar">
+  <a class="brand" href="beranda.php"><strong>YUNAS STUDIO</strong><small>KPI &amp; Bonus</small></a>
   <div class="akun">
-    <a href="akun.php" class="<?= $aktif === 'akun' ? 'aktif' : '' ?>" title="Akun saya"><?= h($u['nama']) ?> <span>· <?= h(PERAN_LABEL[$u['peran']]) ?></span></a>
+    <a href="akun.php" class="<?= $aktif === 'akun' ? 'aktif' : '' ?>" title="Akun saya"><span class="avatar" aria-hidden="true"><?= h(mb_strtoupper(mb_substr($u['nama'], 0, 1))) ?></span><?= h($u['nama']) ?> <span class="peran">· <?= h(PERAN_LABEL[$u['peran']]) ?></span></a>
     <form method="post" action="logout.php" class="hanya-desktop"><button class="tombol-keluar">Keluar</button></form>
   </div>
 </header>
@@ -97,15 +108,21 @@ function kepala_html(string $judul): void
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><?= h($judul) ?> · <?= h($CONFIG['app_name']) ?></title>
-<meta name="theme-color" content="#2f5d50">
+<meta name="theme-color" content="#1a1a2e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="KPI Yunas">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/ikon/ikon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/ikon/ikon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/ikon/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<script>try { if (localStorage.getItem('kpi-menu-kecil') === '1') document.documentElement.classList.add('menu-kecil'); } catch (e) {}
+// iPhone/iPad: cegah layar membesar sendiri saat kolom isian disentuh (cubit untuk memperbesar tetap bisa).
+if (/iphone|ipad|ipod/i.test(navigator.userAgent)) document.querySelector('meta[name=viewport]').content += ', maximum-scale=1';</script>
 <link rel="stylesheet" href="assets/style.css?v=<?= APP_VERSI ?>">
 <script src="assets/app.js?v=<?= APP_VERSI ?>" defer></script>
 </head>
@@ -122,13 +139,14 @@ function tampil_header_polos(string $judul): void
 
 function tampil_footer_polos(): void
 {
-    echo '</main></body></html>';
+    echo '<p class="kaki-login">© ' . date('Y') . ' Yunas Studio.</p></main></body></html>';
 }
 
 function tampil_footer(): void
 {
     ?></main>
 <footer class="kaki">Mengacu pada SK Kebijakan Bonus Pegawai Yunas Studio, berlaku 1 November 2026.</footer>
+</div>
 </body>
 </html>
 <?php

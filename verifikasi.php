@@ -112,6 +112,7 @@ tampil_header('Verifikasi', 'verifikasi');
 
 <?php if ($riwayat): ?>
 <h2>Baru diproses</h2>
+<div class="gulir wadah-tabel">
 <table class="tabel tabel-hp">
   <thead><tr><th>Pegawai</th><th>Tanggal</th><th>Status</th><th>Oleh</th><th>Waktu</th></tr></thead>
   <tbody>
@@ -126,6 +127,7 @@ tampil_header('Verifikasi', 'verifikasi');
   <?php endforeach; ?>
   </tbody>
 </table>
+</div>
 <?php endif; ?>
 </div>
 <?php tampil_footer();

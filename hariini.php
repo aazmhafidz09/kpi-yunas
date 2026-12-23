@@ -160,21 +160,25 @@ $opsi = ['1' => ['✓', 'Ya'], '0' => ['✗', 'Tidak'], 'na' => ['–', 'Tidak b
   <?php if ($bisaIsi): ?>
   <div class="baris-alat">
     <span class="progres" data-progres>0/<?= count($butirWajib) ?> terjawab</span>
+    <span class="arti-tanda"><b>✓</b> ya <b>✗</b> tidak <b>–</b> tidak berlaku</span>
     <button type="button" class="tombol kecil sekunder" data-semua="1">Tandai semua Ya</button>
   </div>
   <?php endif; ?>
 
   <?php $komponenSebelum = null; foreach ($butirWajib as $b): $id = (int)$b['id']; $v = $tampil[$id] ?? null;
-      if ($b['komponen'] !== $komponenSebelum): $komponenSebelum = $b['komponen']; ?>
+      if ($b['komponen'] !== $komponenSebelum): ?>
+    <?= $komponenSebelum !== null ? '</div>' : '' ?>
+    <?php $komponenSebelum = $b['komponen']; ?>
     <h2 class="hp-komponen"><?= h($b['komponen']) ?></h2>
+    <div class="butir-grup">
   <?php endif; ?>
-    <fieldset class="butir-kartu <?= $v === null ? '' : 'terjawab' ?>" <?= $bisaIsi ? '' : 'disabled' ?>>
-      <legend><?= h($b['butir']) ?> <span class="poin"><?= angka($b['poin'], 0) ?> poin</span></legend>
+    <fieldset class="butir-kartu <?= $v === null ? '' : 'terjawab' ?>" aria-labelledby="butir-<?= $id ?>" <?= $bisaIsi ? '' : 'disabled' ?>>
+      <div class="butir-teks" id="butir-<?= $id ?>"><?= h($b['butir']) ?> <span class="poin"><?= angka($b['poin'], 0) ?> poin</span></div>
       <div class="segmen">
         <?php foreach ($opsi as $nilaiOpsi => [$ikon, $label]): $nilaiOpsi = (string)$nilaiOpsi; ?>
           <label class="opsi o-<?= $nilaiOpsi ?>">
             <input type="radio" name="n[<?= $id ?>]" value="<?= $nilaiOpsi ?>" <?= $v === $nilaiOpsi ? 'checked' : '' ?> <?= $bisaIsi ? 'required' : '' ?>>
-            <span><b><?= $ikon ?></b> <?= $label ?></span>
+            <span title="<?= $label ?>"><b aria-hidden="true"><?= $ikon ?></b> <em><?= $label ?></em></span>
           </label>
         <?php endforeach; ?>
       </div>
@@ -185,19 +189,20 @@ $opsi = ['1' => ['✓', 'Ya'], '0' => ['✗', 'Tidak'], 'na' => ['–', 'Tidak b
       <?php endif; endif; ?>
     </fieldset>
   <?php endforeach; ?>
+  <?= $komponenSebelum !== null ? '</div>' : '' ?>
 
   <?php if ($butirTambahan): ?>
   <h2 class="hp-komponen">Additional</h2>
   <p class="kecil" data-additional-petunjuk>Terbuka bila ada butir wajib yang dijawab <strong>Tidak</strong>. Mengerjakan additional menutup poin wajib yang hilang di hari ini.</p>
-  <div data-additional>
+  <div data-additional class="butir-grup">
     <?php foreach ($butirTambahan as $b): $id = (int)$b['id']; $v = ($tampil[$id] ?? 'na') === '1' ? '1' : 'na'; ?>
-    <fieldset class="butir-kartu additional" <?= $bisaIsi ? '' : 'disabled' ?>>
-      <legend><?= h($b['butir']) ?> <span class="poin">menutup s.d. <?= angka($b['poin'], 0) ?> poin</span></legend>
+    <fieldset class="butir-kartu additional" aria-labelledby="butir-<?= $id ?>" <?= $bisaIsi ? '' : 'disabled' ?>>
+      <div class="butir-teks" id="butir-<?= $id ?>"><?= h($b['butir']) ?> <span class="poin">menutup s.d. <?= angka($b['poin'], 0) ?> poin</span></div>
       <div class="segmen dua">
         <?php foreach (['1' => ['✓', 'Dikerjakan'], 'na' => ['–', 'Tidak']] as $nilaiOpsi => [$ikon, $label]): $nilaiOpsi = (string)$nilaiOpsi; ?>
           <label class="opsi o-<?= $nilaiOpsi ?>">
             <input type="radio" name="n[<?= $id ?>]" value="<?= $nilaiOpsi ?>" <?= $v === $nilaiOpsi ? 'checked' : '' ?>>
-            <span><b><?= $ikon ?></b> <?= $label ?></span>
+            <span title="<?= $label ?>"><b aria-hidden="true"><?= $ikon ?></b> <em><?= $label ?></em></span>
           </label>
         <?php endforeach; ?>
       </div>

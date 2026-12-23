@@ -43,6 +43,13 @@
       document.querySelectorAll('details.nav-lainnya[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; });
     });
 
+    // Lipat/buka menu samping (desktop); pilihan diingat di perangkat ini.
+    const lipat = document.querySelector('[data-lipat-menu]');
+    if (lipat) lipat.addEventListener('click', () => {
+      const kecil = document.documentElement.classList.toggle('menu-kecil');
+      try { localStorage.setItem('kpi-menu-kecil', kecil ? '1' : '0'); } catch (e) { /* penyimpanan diblokir */ }
+    });
+
     siapkanFormHarian();
     kirimAntrian();
   });

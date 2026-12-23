@@ -42,6 +42,7 @@ tampil_header('Sistem & Pembaruan', 'sistem');
 </section>
 
 <h2>Pemeriksaan server</h2>
+<div class="gulir wadah-tabel">
 <table class="tabel tabel-hp">
   <tbody>
   <?php foreach ($cek as $label => $ok): ?>
@@ -49,10 +50,12 @@ tampil_header('Sistem & Pembaruan', 'sistem');
   <?php endforeach; ?>
   </tbody>
 </table>
+</div>
 <p class="kecil">Di laptop, "HTTPS", "Mode produksi", dan "Konfigurasi server" memang belum OK; ketiganya baru berlaku di hosting.</p>
 
 <h2>Migrasi database</h2>
 <p class="catatan">Perubahan struktur database dijalankan <strong>otomatis</strong> saat kode baru terpasang. Tombol di bawah hanya untuk mencoba ulang bila ada yang gagal.</p>
+<div class="gulir wadah-tabel">
 <table class="tabel tabel-hp">
   <thead><tr><th>Migrasi</th><th>Status</th><th>Dijalankan</th></tr></thead>
   <tbody>
@@ -65,6 +68,7 @@ tampil_header('Sistem & Pembaruan', 'sistem');
   <?php endforeach; ?>
   </tbody>
 </table>
+</div>
 <?php if ($tertunda): ?>
 <form method="post" style="margin-top:12px"><input type="hidden" name="aksi" value="migrasi"><button class="tombol">Jalankan migrasi tertunda</button></form>
 <?php endif; ?>

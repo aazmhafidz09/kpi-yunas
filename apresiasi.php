@@ -82,6 +82,7 @@ tampil_header('Apresiasi ' . $pegawai['nama'], 'apresiasi');
   <div class="kartu aksen"><div class="label">Poin dihitung ke skor total</div><div class="nilai"><?= angka($hasil['apresiasi_dihitung'], 0) ?></div><div class="sub"><?= h($hasil['apresiasi_catatan'] ?? 'Maksimal ' . angka(cfg('apresiasi_maks'), 0) . ' poin per bulan.') ?></div></div>
 </section>
 
+<div class="gulir wadah-tabel">
 <table class="tabel tabel-hp">
   <thead><tr><th>Tanggal</th><th>Kegiatan di luar job desk</th><th class="angka">Poin</th><th>Status</th><th>Penyetuju</th><th></th></tr></thead>
   <tbody>
@@ -119,6 +120,7 @@ tampil_header('Apresiasi ' . $pegawai['nama'], 'apresiasi');
   <?php endforeach; ?>
   </tbody>
 </table>
+</div>
 
 <?php if ($bisaKelola || $bisaUsul): ?>
 <h2><?= $bisaKelola ? 'Tambah catatan' : 'Usulkan poin apresiasi' ?></h2>

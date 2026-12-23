@@ -79,6 +79,7 @@ tampil_header('Pengguna', 'pengguna');
   <strong>Pegawai</strong>: hanya melihat checklist, apresiasi, dan bonusnya sendiri (Pasal 9 ayat 3).
   Nama akun Pemilik/Manajer otomatis tercatat sebagai penyetuju apresiasi.</p>
 
+<div class="gulir wadah-tabel">
 <table class="tabel">
   <thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Pegawai</th><th>Status</th><th>Login terakhir</th><th></th></tr></thead>
   <tbody>
@@ -95,6 +96,7 @@ tampil_header('Pengguna', 'pengguna');
   <?php endforeach; ?>
   </tbody>
 </table>
+</div>
 
 <h2><?= $edit ? 'Ubah akun ' . h($edit['username']) : 'Tambah akun' ?></h2>
 <form method="post" class="form-kotak grid-form">

@@ -35,6 +35,7 @@ tampil_header('Pegawai', 'pegawai');
 <h1>Pegawai</h1>
 <p class="catatan">Pegawai = pekerja tetap selain Manajer (Pasal 1). Bonus Manajer diatur dalam Perjanjian Kerjasama Bagi Hasil, jadi tidak dicatat di sini.</p>
 
+<div class="gulir wadah-tabel">
 <table class="tabel">
   <thead><tr><th>Nama</th><th>Jabatan</th><th>Checklist</th><th>Status</th><th>Catatan</th><th></th></tr></thead>
   <tbody>
@@ -50,6 +51,7 @@ tampil_header('Pegawai', 'pegawai');
   <?php endforeach; ?>
   </tbody>
 </table>
+</div>
 
 <h2><?= $edit ? 'Ubah ' . h($edit['nama']) : 'Tambah pegawai' ?></h2>
 <form method="post" class="form-kotak grid-form">

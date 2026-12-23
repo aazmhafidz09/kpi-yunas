@@ -45,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 tampil_header_polos('Buat akun Pemilik');
 ?>
 <form method="post" class="form-kotak kotak-login">
+  <img class="logo-login" src="assets/yunas_dark.png" alt="Yunas Studio" width="231" height="78">
   <h1>Buat akun Pemilik</h1>
   <p class="redup">Belum ada akun. Akun pertama ini menjadi Pemilik dengan akses penuh.</p>
   <?php if ($galat): ?><div class="flash galat"><?= h($galat) ?></div><?php endif; ?>

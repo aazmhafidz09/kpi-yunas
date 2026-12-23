@@ -62,6 +62,7 @@ tampil_header('Rekap Bonus', 'index');
   </div>
 </section>
 
+<div class="gulir wadah-tabel">
 <table class="tabel tabel-hp">
   <thead>
     <tr>
@@ -98,6 +99,7 @@ tampil_header('Rekap Bonus', 'index');
     <tr><td colspan="8"><?= boleh('lihat_semua') ? 'Total bonus seluruh pegawai bulan ini' : 'Total bonus Anda bulan ini' ?></td><td class="angka"><strong><?= rupiah($grand) ?></strong></td><td colspan="2"></td></tr>
   </tfoot>
 </table>
+</div>
 <?php if ($periode['status'] !== 'final'): ?>
 <p class="catatan">Selama bulan berjalan, angka ini bersifat sementara. Butir bulanan yang belum diisi dihitung 0 sampai diisi di akhir bulan.</p>
 <?php endif; ?>

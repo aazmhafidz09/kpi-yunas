@@ -36,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 tampil_header_polos('Masuk');
 ?>
 <form method="post" class="form-kotak kotak-login">
+  <img class="logo-login" src="assets/yunas_dark.png" alt="Yunas Studio" width="231" height="78">
   <h1>Masuk</h1>
   <p class="redup">KPI &amp; Bonus Pegawai Yunas Studio</p>
   <?php if ($galat): ?><div class="flash galat"><?= h($galat) ?></div><?php endif; ?>

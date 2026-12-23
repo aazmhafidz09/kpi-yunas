@@ -11,6 +11,7 @@ const ASET = [
   'assets/style.css?v=' + VERSI,
   'assets/app.js?v=' + VERSI,
   'assets/checklist.js?v=' + VERSI,
+  'assets/yunas_dark.png',
   'assets/ikon/ikon.svg',
   'assets/ikon/ikon-192.png',
   'assets/ikon/ikon-512.png',

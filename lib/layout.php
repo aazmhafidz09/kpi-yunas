@@ -151,9 +151,9 @@ function kepala_html(string $judul): void
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="KPI Yunas">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="assets/ikon/ikon.svg" type="image/svg+xml">
-<link rel="icon" href="assets/ikon/ikon-192.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="assets/ikon/apple-touch-icon.png">
+<link rel="icon" href="assets/ikon/ikon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="assets/ikon/ikon-192.png?v=2" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/ikon/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">

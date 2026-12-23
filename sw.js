@@ -12,10 +12,10 @@ const ASET = [
   'assets/app.js?v=' + VERSI,
   'assets/checklist.js?v=' + VERSI,
   'assets/yunas_dark.png',
-  'assets/ikon/ikon.svg',
-  'assets/ikon/ikon-192.png',
-  'assets/ikon/ikon-512.png',
-  'assets/ikon/apple-touch-icon.png',
+  'assets/ikon/ikon.svg?v=2',
+  'assets/ikon/ikon-192.png?v=2',
+  'assets/ikon/ikon-512.png?v=2',
+  'assets/ikon/apple-touch-icon.png?v=2',
   'manifest.json',
 ];
 

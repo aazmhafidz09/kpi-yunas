@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/grafik.php';
+
 /**
  * Kartu target omzet satu bulan beserta Bonus A tiap tingkat, untuk pegawai.
  * Sengaja TIDAK menampilkan nominal omzet yang sudah tercapai (hak lihat_omzet), hanya tingkat dan persentasenya.
@@ -15,6 +17,7 @@ function kartu_target_omzet(array $periode): void
       <div class="sub">Target bulan ini belum ditetapkan Pemilik.</div>
     <?php else: ?>
     <?php grafik_omzet($periode, $capai); ?>
+    <?php grafik_laju_omzet($periode, boleh('lihat_omzet')); ?>
     <ul class="daftar-target">
       <?php foreach ($urutan as $nama => $i): $k = strtolower($nama); ?>
       <li class="<?= $i <= $capai ? 'tercapai' : '' ?>">

@@ -61,6 +61,12 @@ tampil_header('Rekap Bonus', 'index');
     <div class="sub"><?= h($bonusA['catatan'] ?? 'Sama untuk semua pegawai.') ?><?php if (boleh('kelola_periode')): ?> <a href="periode.php?edit=<?= $periode['id'] ?>">Ubah omzet</a><?php endif; ?></div>
   </div>
 </section>
+<?php if ($lihatOmzet && data_laju_omzet($periode)): ?>
+<div class="kartu kartu-laju">
+  <div class="label">Laju omzet <?= h(nama_periode($periode)) ?></div>
+  <?php grafik_laju_omzet($periode, true); ?>
+</div>
+<?php endif; ?>
 
 <div class="gulir wadah-tabel">
 <table class="tabel tabel-hp">

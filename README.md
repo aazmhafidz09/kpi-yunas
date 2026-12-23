@@ -37,7 +37,7 @@ Saat pertama dibuka (belum ada akun), aplikasi meminta pembuatan akun **Pemilik*
 |---|:-:|:-:|:-:|
 | Lihat rekap & checklist semua pegawai | ✓ | ✓ | hanya diri sendiri |
 | Lihat nominal omzet | ✓ | ✓ | – |
-| Lihat target omzet bulanan, grafik kemajuan (persen) & tingkat yang tercapai | ✓ | ✓ | ✓ |
+| Lihat target omzet bulanan, grafik kemajuan & laju omzet (tanpa menulis nominal yang tercapai) & tingkat yang tercapai | ✓ | ✓ | ✓ |
 | Isi checklist harian sebagai **usulan** | – | – | ✓ (hari ini s.d. 3 hari ke belakang) |
 | Simpan nilai final / terima / tolak usulan (Pasal 9.1) | ✓ | ✓ | – |
 | Usulkan poin apresiasi | – | – | ✓ |
@@ -103,6 +103,7 @@ Omzet (Bonus A) bisa diambil otomatis dari kartu **Total Pendapatan** aplikasi u
 - Kode: `lib/omzet.php`. Koneksi **READ ONLY** (perintah tulis ditolak MySQL), satu kueri penjumlahan, tanpa data pelanggan.
 - Kredensial: `kpi-yunas-sumber-omzet.php` di folder yang sama dengan `kpi-yunas-config.php` (contoh: `kpi-yunas-sumber-omzet.php.contoh`; `db_pass` = `DB_PASSWORD` di `.env` aplikasi utama).
 - Diperbarui paling lambat tiap 10 menit untuk periode **Berjalan** (tombol *Perbarui omzet sekarang* di Omzet & Periode). Saat periode ditandai **Final**, omzet diambil sekali lagi lalu **dibekukan**.
+- Rincian per hari disimpan di `periode.omzet_harian` untuk grafik laju omzet (`lib/grafik.php`): omzet terkumpul, laju menuju batas, proyeksi dari laju rata-rata dan laju 10 hari terakhir. Grafik tidak muncul untuk omzet *Manual* atau periode yang sudah Final sebelum fitur ini ada.
 - Per periode bisa dipilih *Otomatis* atau *Manual*. Gagal terhubung → omzet terakhir dipertahankan + peringatan; status koneksi di menu **Sistem**.
 - Catatan: karena berdasarkan tanggal transaksi dibuat, pelunasan DP di bulan berikutnya menaikkan omzet bulan transaksi itu dibuat — itulah alasan omzet dibekukan saat Final.
 

@@ -50,9 +50,29 @@
       try { localStorage.setItem('kpi-menu-kecil', kecil ? '1' : '0'); } catch (e) { /* penyimpanan diblokir */ }
     });
 
+    document.querySelectorAll('[data-laju]').forEach(siapkanGrafikLaju);
     siapkanFormHarian();
     kirimAntrian();
   });
+
+  // ---------- Grafik laju omzet: sentuh/arahkan untuk melihat angka per tanggal ----------
+  function siapkanGrafikLaju(bidang) {
+    const data = JSON.parse(bidang.dataset.laju); // [[x%, y%, teks], ...]
+    const info = bidang.querySelector('.laju-info');
+    const tampil = (e) => {
+      const r = bidang.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width * 100;
+      const t = data.reduce((a, b) => (Math.abs(b[0] - px) < Math.abs(a[0] - px) ? b : a));
+      info.textContent = t[2];
+      info.hidden = false;
+      const separuh = info.offsetWidth / 2;
+      info.style.left = Math.max(separuh, Math.min(r.width - separuh, t[0] / 100 * r.width)) + 'px';
+      info.style.top = t[1] + '%';
+    };
+    bidang.addEventListener('pointermove', tampil);
+    bidang.addEventListener('pointerdown', tampil);
+    bidang.addEventListener('pointerleave', () => { info.hidden = true; });
+  }
 
   // ---------- Form Isi Harian ----------
   function siapkanFormHarian() {

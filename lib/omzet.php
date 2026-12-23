@@ -47,22 +47,32 @@ function db_sumber(): PDO
     return $pdo;
 }
 
-/** Hitung Total Pendapatan satu bulan dari aplikasi utama. */
+/** Hitung Total Pendapatan satu bulan dari aplikasi utama, beserta rinciannya per hari. */
 function hitung_omzet_sumber(int $tahun, int $bulan): array
 {
     $awal = sprintf('%04d-%02d-01', $tahun, $bulan);
     $akhir = date('Y-m-t', strtotime($awal));
     $st = db_sumber()->prepare(
-        "SELECT COALESCE(SUM(CASE WHEN status = 'sudah dibayar' THEN total_price
+        "SELECT DAY(created_at) AS hari,
+                COALESCE(SUM(CASE WHEN status = 'sudah dibayar' THEN total_price
                                   WHEN status = 'dp' THEN COALESCE(dp_amount, 0)
                                   ELSE 0 END), 0) AS omzet,
                 COALESCE(SUM(status = 'sudah dibayar'), 0) AS lunas,
                 COALESCE(SUM(status = 'dp'), 0) AS dp
          FROM transaksi
-         WHERE DATE(created_at) BETWEEN ? AND ?");
+         WHERE DATE(created_at) BETWEEN ? AND ?
+         GROUP BY DAY(created_at)");
     $st->execute([$awal, $akhir]);
-    $r = $st->fetch();
-    return ['omzet' => (int)round((float)$r['omzet']), 'lunas' => (int)$r['lunas'], 'dp' => (int)$r['dp']];
+    $total = 0.0;
+    $lunas = $dp = 0;
+    $harian = [];
+    foreach ($st as $r) {
+        $total += (float)$r['omzet'];
+        $lunas += (int)$r['lunas'];
+        $dp += (int)$r['dp'];
+        $harian[(int)$r['hari']] = round((float)$r['omzet'], 2);
+    }
+    return ['omzet' => (int)round($total), 'lunas' => $lunas, 'dp' => $dp, 'harian' => $harian];
 }
 
 /** Ambil ulang satu baris periode langsung dari database (tanpa sinkron, untuk menghindari rekursi). */
@@ -87,8 +97,8 @@ function sinkron_omzet(array $p, bool $paksa = false): array
     }
     try {
         $h = hitung_omzet_sumber((int)$p['tahun'], (int)$p['bulan']);
-        q('UPDATE periode SET omzet = ?, omzet_diperbarui = NOW(), omzet_info = ?, omzet_galat = NULL WHERE id = ?',
-            [$h['omzet'], "{$h['lunas']} transaksi lunas + {$h['dp']} DP", $p['id']]);
+        q('UPDATE periode SET omzet = ?, omzet_diperbarui = NOW(), omzet_info = ?, omzet_harian = ?, omzet_galat = NULL WHERE id = ?',
+            [$h['omzet'], "{$h['lunas']} transaksi lunas + {$h['dp']} DP", json_encode($h['harian'], JSON_FORCE_OBJECT), $p['id']]);
     } catch (Throwable $e) {
         error_log('[kpi-yunas] sinkron omzet gagal: ' . $e->getMessage());
         $kode = $e instanceof PDOException ? ' (kode ' . $e->getCode() . ')' : '';

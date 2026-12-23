@@ -74,7 +74,9 @@ function tampil_header(string $judul, string $aktif = ''): void
         'index' => ['index.php', 'Rekap Bonus', 'Rekap', 'grafik', null],
         'checklist' => ['checklist.php', 'Checklist Bulanan', 'Checklist', 'kalender', null],
         'apresiasi' => ['apresiasi.php', 'Apresiasi', 'Apresiasi', 'bintang', null],
+        'slip' => ['slip.php', 'Slip Gaji', 'Slip', 'slip', null],
         'periode' => ['periode.php', 'Omzet & Periode', 'Omzet', 'uang', 'kelola_periode'],
+        'gaji' => ['gaji.php', 'Gaji', 'Gaji', 'dompet', 'kelola_gaji'],
         'pegawai' => ['pegawai.php', 'Pegawai', 'Pegawai', 'orang', 'kelola_pegawai'],
         'butir' => ['butir.php', 'Butir Checklist', 'Butir', 'daftar', 'ubah_butir'],
         'pengguna' => ['pengguna.php', 'Pengguna', 'Pengguna', 'kunci', 'kelola_pengguna'],
@@ -97,7 +99,7 @@ function tampil_header(string $judul, string $aktif = ''): void
   <nav aria-label="Menu utama">
     <div class="menu-judul">KPI &amp; Bonus</div>
     <?php $kelola = false; foreach ($menu as $k => [$url, $label, , $ikon]):
-        if (!$kelola && in_array($k, ['periode', 'pegawai', 'butir', 'pengguna', 'pengaturan', 'sistem'], true)): $kelola = true; ?>
+        if (!$kelola && in_array($k, ['periode', 'gaji', 'pegawai', 'butir', 'pengguna', 'pengaturan', 'sistem'], true)): $kelola = true; ?>
       <div class="menu-judul">Kelola Data</div>
     <?php endif; ?>
       <a href="<?= $url ?>" class="<?= $k === $aktif ? 'aktif' : '' ?>" title="<?= h($label) ?>"><?= ikon($ikon) ?><span><?= h($label) ?></span><?= $lencana($k) ?></a>
@@ -196,7 +198,9 @@ function ikon(string $nama): string
         'grafik' => '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
         'kalender' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
         'bintang' => '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+        'slip' => '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
         'uang' => '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
+        'dompet' => '<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M16 13.5h.01"/>',
         'orang' => '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
         'daftar' => '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
         'kunci' => '<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M17 5l3 3"/>',

@@ -16,6 +16,7 @@ const HAK_AKSES = [
     'isi_checklist'      => ['pemilik', 'manajer'],
     'kelola_apresiasi'   => ['pemilik', 'manajer'],
     'kelola_periode'     => ['pemilik', 'manajer'],
+    'kelola_gaji'        => ['pemilik', 'manajer'],
     'konfirmasi_manajer' => ['manajer'],
     'konfirmasi_pemilik' => ['pemilik'],
     'gugurkan_bonus'     => ['pemilik'],

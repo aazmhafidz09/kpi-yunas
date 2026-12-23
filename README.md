@@ -22,6 +22,8 @@ Lokasi di Hostinger (paket Premium, situs `yunas-studio.com`):
 | Isi Harian (`hariini.php`) | Tampilan HP per hari: pegawai mengisi usulan; Manajer/Pemilik memeriksa & menyimpan nilai final | Pasal 5, 9 |
 | Verifikasi (`verifikasi.php`) | Antrian isian harian & usulan apresiasi dari pegawai; terima / tolak dengan alasan | Pasal 7.3, 9.1 |
 | Rekap Bonus (`index.php`) | Bonus A + B per pegawai per bulan, ringkasan semua bulan | Pasal 2, 3, 6 |
+| Gaji (`gaji.php`) | Gaji dasar, uang makan per hari hadir, dan uang pulsa per pegawai; berlaku mulai bulan yang dipilih sampai diubah lagi, dikunci saat Final | – |
+| Slip Gaji (`slip.php`) | Slip satu pegawai per bulan: gaji dasar, uang makan, uang pulsa, Bonus A & B; untuk dicetak/PDF (menu Slip Gaji, atau tautan "Lihat slip" di Rekap). Nominal omzet tidak ditulis; ditandai SEMENTARA sampai Final & dikonfirmasi | Pasal 9 |
 | Checklist Bulanan (`checklist.php`) | Grid tanggal × butir, klik ✓ / ✗ / kosong; status gugur & konfirmasi | Pasal 5, 9 |
 | Apresiasi (`apresiasi.php`) | Catat, usulkan, setujui/tolak poin di luar job desk | Pasal 7, 8 |
 | Omzet & Periode (`periode.php`) | Batas Minimum/Target/Stretch, omzet, laba kas, status final | Pasal 3, 4, Lampiran A |
@@ -43,6 +45,7 @@ Saat pertama dibuka (belum ada akun), aplikasi meminta pembuatan akun **Pemilik*
 | Usulkan poin apresiasi | – | – | ✓ |
 | Catat & setujui/tolak apresiasi (Pasal 7.3) | ✓ | ✓ | – |
 | Isi omzet & laba kas | ✓ | ✓ | – |
+| Atur gaji dasar, uang makan, uang pulsa | ✓ | ✓ | – |
 | Centang konfirmasi Manajer / Pemilik (Pasal 9.2) | Pemilik | Manajer | – |
 | Gugurkan Bonus B (Pasal 5.6) | ✓ | – | – |
 | Butir checklist, pegawai, pengguna, pengaturan | ✓ | – | – |
@@ -203,6 +206,8 @@ kpi-yunas/
 - `checklist_harian`: isian 1/0 per butir per tanggal (hari libur = tidak ada baris)
 - `apresiasi`, `jenis_apresiasi`: log apresiasi & contoh Lampiran C
 - `rekap_pegawai`: gugur Bonus B & konfirmasi Manajer/Pemilik per bulan
+- `gaji_pegawai`: besaran gaji dasar, uang makan per hari, uang pulsa (satu baris berlaku mulai periode itu)
+- `tanda_tangan`, `slip_ttd`: gambar tanda tangan per akun (diunggah di Akun saya, tidak masuk Git) & pembubuhannya per slip; tidak berlaku lagi bila total slip berubah
 - `pengaturan`: angka kebijakan
 
 ## Rumus (lib/kpi.php)

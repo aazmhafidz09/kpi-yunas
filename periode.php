@@ -45,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             q('UPDATE periode SET omzet_diperbarui = NULL WHERE id = ?', [$lama['id']]); // segarkan di pemuatan berikutnya
         }
         q('UPDATE periode SET status = ? WHERE id = ?', [$status, $lama['id']]);
+        if ($status === 'final') bekukan_gaji($lama);
         flash($pesan);
         redirect('index.php?periode=' . (int)$lama['id']);
     }

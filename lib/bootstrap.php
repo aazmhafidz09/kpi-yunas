@@ -187,9 +187,11 @@ function parse_rupiah($s): ?int
 }
 
 require __DIR__ . '/kpi.php';
+require __DIR__ . '/gaji.php';
 require __DIR__ . '/omzet.php';
 require __DIR__ . '/usulan.php';
 require __DIR__ . '/auth.php';
+require __DIR__ . '/tanda_tangan.php';
 require __DIR__ . '/layout.php';
 require __DIR__ . '/migrasi.php';
 

@@ -92,7 +92,7 @@ tampil_header('Rekap Bonus', 'index');
       <td data-label="Bonus B" class="angka"><?= rupiah($r['bonus_b']) ?>
         <?php if ((int)$r['status']['gugur_bonus_b'] === 1): ?><div class="kecil peringatan-teks">Gugur (Pasal 5 ayat 6)</div><?php endif; ?>
       </td>
-      <td data-label="Total bonus" class="angka"><strong><?= rupiah($total) ?></strong></td>
+      <td data-label="Total bonus" class="angka"><strong><?= rupiah($total) ?></strong><div><a class="kecil" href="slip.php?periode=<?= $periode['id'] ?>&pegawai=<?= $pg['id'] ?>">Lihat slip</a></div></td>
       <td data-label="Konfirmasi" class="kecil">Manajer <?= $r['status']['konfirmasi_manajer'] ? '✓' : '—' ?><br>Pemilik <?= $r['status']['konfirmasi_pemilik'] ? '✓' : '—' ?></td>
       <td class="aksi">
         <a class="tombol kecil" href="checklist.php?periode=<?= $periode['id'] ?>&pegawai=<?= $pg['id'] ?>">Checklist</a>

@@ -1,8 +1,29 @@
 <?php
-// Ganti password sendiri (semua peran).
+// Ganti password sendiri (semua peran) dan tanda tangan sendiri (Pemilik/Manajer).
 require __DIR__ . '/lib/bootstrap.php';
 
 $u = pengguna();
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array(post('aksi'), ['simpan_ttd', 'hapus_ttd'], true)) {
+    if (!peran_ttd()) wajib_boleh('konfirmasi_pemilik');
+    if (post('aksi') === 'hapus_ttd') {
+        q('DELETE FROM tanda_tangan WHERE pengguna_id = ?', [$u['id']]);
+        flash('Tanda tangan dihapus. Slip yang pernah Anda tandatangani tidak lagi menampilkannya.');
+        redirect('akun.php#ttd');
+    }
+    $f = $_FILES['ttd'] ?? null;
+    if (!$f || !is_string($f['tmp_name']) || $f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+        flash('Pilih berkas gambar tanda tangan (maksimal 2 MB).', 'galat');
+    } else {
+        try {
+            simpan_ttd((int)$u['id'], olah_ttd($f['tmp_name']));
+            flash('Tanda tangan tersimpan.');
+        } catch (RuntimeException $e) {
+            if ($e instanceof PDOException) throw $e;
+            flash($e->getMessage(), 'galat');
+        }
+    }
+    redirect('akun.php#ttd');
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $baris = q('SELECT password_hash FROM pengguna WHERE id = ?', [$u['id']])->fetch();
     if (!password_verify((string)post('password_lama'), $baris['password_hash'])) {
@@ -32,6 +53,20 @@ tampil_header('Akun saya', 'akun');
   <p class="kecil"><strong>Android (Chrome):</strong> bila tombol di atas tidak muncul, buka menu ⋮ lalu pilih <em>Instal aplikasi</em> / <em>Tambahkan ke layar utama</em>.
     Pemasangan hanya bisa bila aplikasi dibuka lewat alamat <strong>https://</strong>.</p>
 </div>
+
+<?php if (peran_ttd()): $ttd = gambar_ttd((int)$u['id']); ?>
+<h2 id="ttd">Tanda tangan</h2>
+<div class="form-kotak" style="max-width:420px">
+  <?php if ($ttd): ?><img class="ttd-pratinjau" src="<?= $ttd ?>" alt="Tanda tangan <?= h($u['nama']) ?>"><?php endif; ?>
+  <p class="kecil">Dipakai di slip gaji hanya setelah Anda menekan <strong>Tanda tangani</strong> di slip tersebut. Pakai gambar PNG/JPG bertinta gelap di latar putih.</p>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="aksi" value="simpan_ttd">
+    <input type="file" name="ttd" accept="image/png,image/jpeg" required aria-label="Gambar tanda tangan">
+    <button class="tombol"><?= $ttd ? 'Ganti' : 'Simpan' ?> tanda tangan</button>
+  </form>
+  <?php if ($ttd): ?><form method="post" onsubmit="return confirm('Hapus tanda tangan Anda?')"><input type="hidden" name="aksi" value="hapus_ttd"><button class="tombol kecil bahaya">Hapus</button></form><?php endif; ?>
+</div>
+<?php endif; ?>
 
 <h2>Ganti password</h2>
 <form method="post" class="form-kotak" style="max-width:420px">
